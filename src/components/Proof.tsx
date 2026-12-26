@@ -8,7 +8,7 @@ export function Proof({ onFilm }: { onFilm: (f: Film, from: HTMLElement | null) 
   const i = useStep(PROOF_STEPS.length, steps);
   usePinned(steps, (p) => lap.current?.style.setProperty('--p', String(p)));
   return (
-    <div id="proof" className="serif" data-sound="proof">
+    <div id="proof" className="serif" data-sound="home">
       <section className="p-open" data-zone="chuchu" data-look="paper">
         <div className="wrap split">
           <div>

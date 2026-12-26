@@ -2,7 +2,8 @@ import React, { useEffect, useRef, useState } from 'react';
 import { DF_STILLS, MOODS, STATIONS } from '../data/studio';
 import { Clip, Out, Words } from '../ui';
 import { sound } from '../sound';
-import { Hear } from './Navbar';
+import { engine, useEngine } from '../engine';
+import { Bars, Hear } from './Navbar';
 
 /** Noise over the picture; how much is set by how far the dial is from a station. */
 function Static({ clear }: { clear: number }) {
@@ -99,11 +100,11 @@ function DeadFrequency() {
 
 function NoRush({ onTint }: { onTint: (c: string | null) => void }) {
   const [m, setM] = useState(0);
-  const [seat, setSeat] = useState(false);
+  const [seat, setSeat] = useState(false), car = useEngine();
   const src = `/media/nr/${seat ? 'cockpit' : 'chase'}${m}`;
   const [under, setUnder] = useState(src); // the view you leave stays until the new one has faded in
   useEffect(() => { const t = setTimeout(() => setUnder(src), 900); return () => clearTimeout(t); }, [src]);
-  useEffect(() => { sound.define('nr', `${MOODS[m].name}, ${seat ? 'in the driver’s seat' : 'behind the car'}`, { [seat ? 'nr-cockpit' : 'nr-chase']: 1, ...(m === 3 && { rain: seat ? 0.5 : 0.9 }) }); }, [m, seat]);
+  useEffect(() => { engine.seat(seat); sound.define('nr', car === 'off' ? 'No Rush, engine off' : `${MOODS[m].name}, ${seat ? 'in the driver’s seat' : 'behind the car'}`, m === 3 ? { rain: seat ? 0.5 : 0.9 } : {}); }, [m, seat, car]);
   useEffect(() => { onTint(MOODS[m].tint); return () => onTint(null); }, [m, onTint]);
   return (
     <section className="nr" data-sound="nr" data-zone="car" data-look="neon" style={{ '--tint': MOODS[m].tint } as React.CSSProperties}>
@@ -121,7 +122,7 @@ function NoRush({ onTint }: { onTint: (c: string | null) => void }) {
             <button type="button" aria-pressed={seat} onClick={() => setSeat(true)}>In the driver’s seat</button>
           </div>
         </div>
-        <Hear off="Start the engine" live="Switch the engine off" />
+        <button type="button" className="btn hear" aria-pressed={car !== 'off'} onClick={() => (car === 'off' ? engine.start() : engine.stop())}><Bars />{car === 'off' ? 'Start the engine' : car === 'starting' ? 'Starting' : 'Switch the engine off'}</button>
         <div className="moods" role="group" aria-label="Sky">
           {MOODS.map((x, i) => (
             <button key={x.name} type="button" aria-pressed={i === m} onClick={() => setM(i)} style={{ '--c': x.tint } as React.CSSProperties}>

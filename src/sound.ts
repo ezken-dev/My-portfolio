@@ -4,10 +4,9 @@ import { useSyncExternalStore } from 'react';
 type Mix = Record<string, number>;
 interface Scene { label: string; mix: Mix; hiss: number }
 // seconds until each loop meets itself again
-const LOOP: Record<string, number> = { home: 24.5, class: 18.5, hum: 10, 'df-b': 5.6, 'df-c': 4.6, 'df-d': 6.6, rain: 16.5, film: 22.5, 'nr-chase': 18, 'nr-cockpit': 18 };
+const LOOP: Record<string, number> = { home: 24.5, hum: 10, 'df-b': 5.6, 'df-c': 4.6, 'df-d': 6.6, rain: 16.5, film: 22.5 };
 const scenes: Record<string, Scene> = {
   home: { label: 'A PROOF film’s music', mix: { home: 1 }, hiss: 0 },
-  proof: { label: 'A full lecture hall', mix: { class: 1 }, hiss: 0 },
   films: { label: 'Music from One little dot', mix: { film: 1 }, hiss: 0 }
 };
 const MAX_WAIT = 0.9;
@@ -54,6 +53,10 @@ function apply() {
 
 export const sound = {
   get on() { return on; },
+  get at() { return cur; },
+  get ctx() { return ctx; },
+  get out() { return master; },
+  file,
   get label() { return scenes[cur].label; },
   listen(f: () => void) { tell.add(f); return () => { tell.delete(f); }; },
   toggle(v = !on) {

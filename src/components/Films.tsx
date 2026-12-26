@@ -37,8 +37,8 @@ export function Films({ onFilm }: { onFilm: (f: Film, from: HTMLElement | null) 
         </div>
         <div className="rail" ref={rail}>
           {FILMS.map((f) => (
-            <button key={f.id} type="button" className="film" style={{ '--ar': f.w / f.h } as React.CSSProperties} onClick={(e) => onFilm(f, e.currentTarget.querySelector('video'))} aria-label={`${f.full ? 'Play' : 'Preview'} ${f.title}`}>
-              <span className="pic"><Clip src={`/media/films/${f.id}.mp4`} poster={`/media/films/${f.id}.webp`} label={f.title} />{f.full && <em>Play film</em>}</span>
+            <button key={f.id} type="button" className="film" style={{ '--ar': f.w / f.h } as React.CSSProperties} onClick={(e) => onFilm(f, e.currentTarget.querySelector('video'))} aria-label={`Play ${f.title}`}>
+              <span className="pic"><Clip src={`/media/films/${f.id}.mp4`} poster={`/media/films/${f.id}.webp`} label={f.title} /><em>Play film</em></span>
               <b>{f.title}</b><span className="t">{f.text}</span>
             </button>
           ))}
