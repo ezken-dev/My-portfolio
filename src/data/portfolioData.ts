@@ -651,12 +651,25 @@ export const PROJECTS_DATA: ProjectItem[] = [
 
 export const EXPERIENCE_DATA: ExperienceItem[] = [
   {
+    id: 'proof',
+    date: 'DECEMBER 2026 – PRESENT',
+    role: 'Founder & Developer',
+    company: 'PROOF (theproofapp.netlify.app)',
+    companyUrl: 'https://theproofapp.netlify.app',
+    defaultOpen: true,
+    bullets: [
+      'Founded and built PROOF, a lecture app for Windows that records the class, writes down every word and turns it into notes, quizzes and flash cards.',
+      'Wrote the engine in Rust and put the AI, ChuChu, on the student’s own laptop, so lectures never have to leave it.',
+      'Shipped the public beta, the website, the self-updater and the films that introduce it.'
+    ]
+  },
+  {
     id: 'vixa-corp',
     date: 'JULY 2025 – PRESENT',
     role: 'Founder & Lead Architect',
     company: 'VIXA CORP (vixa.pro)',
     companyUrl: 'https://vixa.pro',
-    defaultOpen: true,
+    defaultOpen: false,
     bullets: [
       'Founded digital engineering agency delivering custom SaaS platforms, AI integrations, and full-stack software.',
       'Architected ClientOps Desk (Powered by Tencent WorkBuddy) — an autonomous agency operations & margin guardian generating 8 verified commercial, legal, and technical deliverables from raw client briefs.',
@@ -703,24 +716,36 @@ export const EXPERIENCE_DATA: ExperienceItem[] = [
 export const MILESTONES_DATA: MilestoneItem[] = [
   {
     number: '01',
+    title: 'PROOF public beta',
+    subtitle: 'Rust · AI on your own laptop · Windows 10 and 11',
+    url: 'https://theproofapp.netlify.app'
+  },
+  {
+    number: '02',
+    title: 'Dead Frequency: Episode I',
+    subtitle: 'Survival horror shooter · Free on Game Jolt',
+    url: 'https://gamejolt.com/games/dead-frequency/1120024'
+  },
+  {
+    number: '03',
     title: 'Vixa Lead Finder & Client Tracker',
     subtitle: 'Google Places API · Website Scorer · Lead Scraper',
     url: 'https://vixa.pro'
   },
   {
-    number: '02',
+    number: '04',
     title: 'ClientOps Desk — Margin Guardian',
     subtitle: 'Tencent WorkBuddy · Agentic Ops · 8 Deliverables',
     url: 'https://vixa.pro'
   },
   {
-    number: '03',
+    number: '05',
     title: 'N&I Group Enterprise (+40% Leads)',
     subtitle: 'Sub-Second Full-Stack Platform · 2025',
     url: 'https://niremastered.netlify.app'
   },
   {
-    number: '04',
+    number: '06',
     title: 'Aura AI & KnowProducts Scanner',
     subtitle: 'Gemini Vision · Web Audio · MediaPipe',
     url: 'https://aura-bd.netlify.app'

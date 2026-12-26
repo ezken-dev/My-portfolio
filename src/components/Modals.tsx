@@ -59,34 +59,34 @@ export const LightboxModal: React.FC<LightboxModalProps> = ({ project, onClose }
       {/* Scrollable Modal Dialog Container */}
       <div
         data-lenis-prevent
-        className="relative w-full max-w-5xl max-h-[90vh] flex flex-col bg-[#0e0e12] border border-white/15 shadow-2xl overflow-hidden"
+        className="relative w-full max-w-5xl max-h-[90vh] rounded-3xl flex flex-col bg-[#0e0e12] border border-white/15 shadow-2xl overflow-hidden"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Sticky Top Header Bar */}
-        <div className="shrink-0 px-4 sm:px-6 py-3.5 bg-[#08080a] border-b border-white/10 flex flex-wrap items-center justify-between gap-3 font-mono text-xs z-20">
+        <div className="shrink-0 px-4 sm:px-6 py-3.5 bg-[#08080a] border-b border-white/10 flex flex-wrap items-center justify-between gap-3 text-sm z-20">
           <div className="flex items-center gap-3">
-            <span className="text-[#e11d48] font-bold">ARCHIVE #{project.index}</span>
+            <span className="text-[#e11d48] font-bold">Work {project.index}</span>
             <span className="text-white/40">·</span>
-            <span className="text-white uppercase truncate max-w-[220px] sm:max-w-md">
+            <span className="text-white truncate max-w-[220px] sm:max-w-md">
               {project.deliverable}
             </span>
           </div>
 
           <div className="flex items-center gap-2">
-            <span className="hidden sm:inline-block px-2.5 py-1 bg-white/5 border border-white/10 text-[#8a8a93] text-[10px]">
-              SCROLL FOR CASE STUDY ↓
+            <span className="hidden sm:inline-block px-2.5 py-1 bg-white/5 border border-white/10 text-[#8a8a93] text-xs">
+              Scroll for the case study
             </span>
             {hasGallery && (
-              <span className="px-2.5 py-1 bg-[#e11d48]/15 border border-[#e11d48]/40 text-[#ff2a4b] text-[11px]">
-                IMAGE {activeSlideIndex + 1} / {project.gallery!.length}
+              <span className="rounded-full px-2.5 py-1 bg-[#e11d48]/15 border border-[#e11d48]/40 text-[#ff2a4b] text-xs">
+                {activeSlideIndex + 1} of {project.gallery!.length}
               </span>
             )}
             <button
               type="button"
               onClick={onClose}
-              className="px-3 py-1 border border-white/15 hover:border-[#e11d48] text-white hover:text-[#e11d48] transition-colors cursor-pointer"
+              className="rounded-full px-3 py-1 border border-white/15 hover:border-[#e11d48] text-white hover:text-[#e11d48] transition-colors cursor-pointer"
             >
-              ESC / CLOSE ✕
+              Close
             </button>
           </div>
         </div>
@@ -108,7 +108,7 @@ export const LightboxModal: React.FC<LightboxModalProps> = ({ project, onClose }
                       key={slide.label}
                       type="button"
                       onClick={() => setActiveSlideIndex(idx)}
-                      className={`px-3 py-1.5 font-mono text-[11px] uppercase tracking-wider border transition-colors cursor-pointer ${
+                      className={`rounded-full px-3 py-1.5 text-sm border transition-colors cursor-pointer ${
                         isSelected
                           ? 'bg-[#e11d48] border-[#e11d48] text-white font-semibold'
                           : 'bg-transparent border-white/15 text-[#8a8a93] hover:text-white hover:border-white/40'
@@ -140,7 +140,7 @@ export const LightboxModal: React.FC<LightboxModalProps> = ({ project, onClose }
                         (prev) => (prev - 1 + project.gallery!.length) % project.gallery!.length
                       )
                     }
-                    className="absolute left-3 top-1/2 -translate-y-1/2 w-10 h-10 bg-black/80 hover:bg-[#e11d48] text-white border border-white/20 flex items-center justify-center font-mono text-sm transition-colors cursor-pointer"
+                    className="rounded-full absolute left-3 top-1/2 -translate-y-1/2 w-10 h-10 bg-black/80 hover:bg-[#e11d48] text-white border border-white/20 flex items-center justify-center font-mono text-sm transition-colors cursor-pointer"
                     aria-label="Previous screenshot"
                   >
                     ←
@@ -150,7 +150,7 @@ export const LightboxModal: React.FC<LightboxModalProps> = ({ project, onClose }
                     onClick={() =>
                       setActiveSlideIndex((prev) => (prev + 1) % project.gallery!.length)
                     }
-                    className="absolute right-3 top-1/2 -translate-y-1/2 w-10 h-10 bg-black/80 hover:bg-[#e11d48] text-white border border-white/20 flex items-center justify-center font-mono text-sm transition-colors cursor-pointer"
+                    className="rounded-full absolute right-3 top-1/2 -translate-y-1/2 w-10 h-10 bg-black/80 hover:bg-[#e11d48] text-white border border-white/20 flex items-center justify-center font-mono text-sm transition-colors cursor-pointer"
                     aria-label="Next screenshot"
                   >
                     →
@@ -162,7 +162,7 @@ export const LightboxModal: React.FC<LightboxModalProps> = ({ project, onClose }
             {/* Active Slide Caption Banner */}
             {currentSlideCaption && (
               <div className="px-4 sm:px-6 py-3.5 bg-[#121218] border-t border-white/10 flex items-start gap-3">
-                <span className="font-mono text-xs font-bold text-[#e11d48] shrink-0 mt-0.5">
+                <span className="text-sm font-bold text-[#e11d48] shrink-0 mt-0.5">
                   [{String(activeSlideIndex + 1).padStart(2, '0')}]
                 </span>
                 <p className="text-xs sm:text-sm text-[#e4e4eb] leading-relaxed">
@@ -179,7 +179,7 @@ export const LightboxModal: React.FC<LightboxModalProps> = ({ project, onClose }
                     key={`thumb-${slide.label}`}
                     type="button"
                     onClick={() => setActiveSlideIndex(idx)}
-                    className={`relative w-28 sm:w-36 aspect-[16/10] border overflow-hidden shrink-0 transition-all cursor-pointer group ${
+                    className={`relative rounded-lg w-28 sm:w-36 aspect-[16/10] border overflow-hidden shrink-0 transition-all cursor-pointer group ${
                       idx === activeSlideIndex
                         ? 'border-[#e11d48] ring-2 ring-[#e11d48]/60 opacity-100'
                         : 'border-white/15 opacity-55 hover:opacity-95'
@@ -190,7 +190,7 @@ export const LightboxModal: React.FC<LightboxModalProps> = ({ project, onClose }
                       alt={slide.label}
                       className="w-full h-full object-cover object-top"
                     />
-                    <span className="absolute bottom-0 inset-x-0 bg-black/80 text-[9px] font-mono text-white px-1.5 py-0.5 truncate text-left">
+                    <span className="absolute bottom-0 inset-x-0 bg-black/80 text-[11px] font-mono text-white px-1.5 py-0.5 truncate text-left">
                       {slide.label}
                     </span>
                   </button>
@@ -204,14 +204,14 @@ export const LightboxModal: React.FC<LightboxModalProps> = ({ project, onClose }
             {/* Title, Tags & Primary Actions Row */}
             <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 pb-6 border-b border-white/10">
               <div>
-                <p className="font-mono text-xs uppercase tracking-widest text-[#e11d48] mb-2">
+                <p className="text-sm text-[#e11d48] mb-2">
                   {project.deliverable} · {project.year}
                 </p>
-                <h2 className="font-display text-4xl sm:text-5xl md:text-6xl text-white tracking-wide leading-none">
+                <h2 className="font-display font-extrabold text-4xl sm:text-5xl text-white leading-[1.05]">
                   {project.title}
                 </h2>
-                <p className="font-mono text-xs text-[#8a8a93] mt-3">
-                  TECH STACK: <span className="text-white">{project.tags.join(' · ')}</span>
+                <p className="text-sm text-[#8a8a93] mt-3">
+                  Built with <span className="text-white">{project.tags.join(' · ')}</span>
                 </p>
               </div>
 
@@ -221,26 +221,26 @@ export const LightboxModal: React.FC<LightboxModalProps> = ({ project, onClose }
                     href={project.link}
                     target="_blank"
                     rel="noreferrer"
-                    className="px-6 py-3 bg-[#e11d48] hover:bg-[#be123c] text-white font-mono text-xs uppercase tracking-widest font-semibold transition-colors"
+                    className="rounded-full px-6 py-3 bg-[#e11d48] hover:bg-[#be123c] text-white text-sm font-semibold transition-colors"
                   >
-                    LAUNCH LIVE PROJECT ↗
+                    Open it live ↗
                   </a>
                 )}
                 <a
                   href={currentImageSrc}
                   target="_blank"
                   rel="noreferrer"
-                  className="px-5 py-3 border border-white/20 hover:border-[#e11d48] text-white font-mono text-xs uppercase tracking-widest transition-colors"
+                  className="rounded-full px-5 py-3 border border-white/20 hover:border-[#e11d48] text-white text-sm transition-colors"
                 >
-                  OPEN FULL-RES IMAGE ↗
+                  Full picture ↗
                 </a>
               </div>
             </div>
 
             {/* Executive Overview */}
             <div>
-              <h3 className="font-mono text-xs uppercase tracking-[0.2em] text-[#e11d48] mb-3">
-                01 / EXECUTIVE OVERVIEW &amp; SYSTEM PURPOSE
+              <h3 className="text-sm text-[#e11d48] mb-3">
+                What it is
               </h3>
               <p className="text-sm sm:text-base text-[#d4d4dc] leading-relaxed">
                 {project.longDesc || project.desc}
@@ -250,20 +250,20 @@ export const LightboxModal: React.FC<LightboxModalProps> = ({ project, onClose }
             {/* How It Works — Step-by-Step Engineering Breakdown */}
             {project.howItWorks && project.howItWorks.length > 0 && (
               <div className="pt-4 border-t border-white/10">
-                <h3 className="font-mono text-xs uppercase tracking-[0.2em] text-[#e11d48] mb-5">
-                  02 / HOW IT WORKS — END-TO-END SYSTEM ARCHITECTURE
+                <h3 className="text-sm text-[#e11d48] mb-5">
+                  How it works
                 </h3>
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   {project.howItWorks.map((item) => (
                     <div
                       key={item.step}
-                      className="p-5 bg-[#0e0e12] border border-white/10 hover:border-[#e11d48]/50 transition-colors flex flex-col justify-between"
+                      className="rounded-2xl p-5 bg-[#0e0e12] border border-white/10 hover:border-[#e11d48]/50 transition-colors flex flex-col justify-between"
                     >
                       <div>
                         <div className="flex items-baseline gap-3 mb-2">
-                          <span className="font-mono text-xs font-bold text-[#e11d48] px-2 py-0.5 bg-[#e11d48]/10 border border-[#e11d48]/30">
-                            STEP {item.step}
+                          <span className="text-sm font-bold text-[#e11d48] px-2 py-0.5 bg-[#e11d48]/10 border border-[#e11d48]/30">
+                            {item.step}
                           </span>
                           <h4 className="font-sans text-base font-bold text-white">
                             {item.title}
@@ -282,17 +282,17 @@ export const LightboxModal: React.FC<LightboxModalProps> = ({ project, onClose }
             {/* Key Capabilities & System Highlights */}
             {project.highlights && project.highlights.length > 0 && (
               <div className="pt-4 border-t border-white/10">
-                <h3 className="font-mono text-xs uppercase tracking-[0.2em] text-[#e11d48] mb-4">
-                  03 / KEY CAPABILITIES &amp; PRODUCTION METRICS
+                <h3 className="text-sm text-[#e11d48] mb-4">
+                  What it can do
                 </h3>
 
                 <ul className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   {project.highlights.map((highlight, idx) => (
                     <li
                       key={idx}
-                      className="p-3.5 bg-[#0e0e12]/70 border border-white/10 flex items-start gap-3 text-xs sm:text-sm text-[#d4d4dc]"
+                      className="rounded-2xl p-3.5 bg-[#0e0e12]/70 border border-white/10 flex items-start gap-3 text-xs sm:text-sm text-[#d4d4dc]"
                     >
-                      <span className="text-[#e11d48] font-mono text-xs mt-0.5 shrink-0">✦</span>
+                      <span className="text-[#e11d48] text-sm mt-0.5 shrink-0">✦</span>
                       <span>{highlight}</span>
                     </li>
                   ))}
@@ -331,7 +331,6 @@ export const InquiryModal: React.FC<InquiryModalProps> = ({ isOpen, onClose }) =
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
 
-  const hiddenFormRef = React.useRef<HTMLFormElement>(null);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -414,16 +413,11 @@ export const InquiryModal: React.FC<InquiryModalProps> = ({ isOpen, onClose }) =
       serverDelivered = false;
     }
 
-    // 3. Final fallback: if both fetch calls were blocked by strict browser shields, submit native HTML <form> to Web3Forms in hidden iframe
-    if (!clientDelivered && !serverDelivered && hiddenFormRef.current) {
-      try {
-        hiddenFormRef.current.submit();
-      } catch {
-        // ignore
-      }
-    }
-
     setIsSending(false);
+    if (!clientDelivered && !serverDelivered) {
+      setErrorMsg(`Your message did not go through. Please try again, or write to ${TARGET_DISPATCH_EMAIL}.`);
+      return;
+    }
     setSubmitted(true);
   };
 
@@ -440,47 +434,20 @@ export const InquiryModal: React.FC<InquiryModalProps> = ({ isOpen, onClose }) =
       className="fixed inset-0 z-[99990] bg-black/85 backdrop-blur-xl flex items-center justify-center p-4 sm:p-6 no-print overflow-y-auto"
       onClick={onClose}
     >
-      {/* Hidden 0x0 iframe & native Web3Forms POST fallback */}
-      <iframe
-        name="vixa_web3forms_frame"
-        title="Web3Forms Dispatch Relay"
-        className="hidden w-0 h-0 border-0 pointer-events-none"
-      />
-      <form
-        ref={hiddenFormRef}
-        action="https://api.web3forms.com/submit"
-        method="POST"
-        target="vixa_web3forms_frame"
-        className="hidden"
-      >
-        <input type="hidden" name="access_key" value={WEB3FORMS_FORM_ID} />
-        <input type="hidden" name="subject" value={formattedSubject} />
-        <input type="hidden" name="from_name" value="Vixa Corp Portfolio Dispatch" />
-        <input type="hidden" name="name" value={name.trim()} />
-        <input type="hidden" name="email" value={email.trim()} />
-        <input type="hidden" name="discipline" value={selectedScope} />
-        <textarea
-          name="message"
-          readOnly
-          value={`Primary Discipline: ${selectedScope}\nClient Name: ${name.trim()}\nClient Email: ${email.trim()}\n\nProject Goals & Timeline:\n${
-            message.trim() || 'Discovery & architecture consultation requested.'
-          }`}
-        />
-      </form>
 
       <div
-        className="w-full max-w-xl bg-[var(--bg-elevated)] border border-[var(--border-hairline)] text-[var(--text-main)] shadow-2xl overflow-hidden my-auto"
+        className="w-full max-w-xl bg-[var(--bg-elevated)] border border-[var(--border-hairline)] text-[var(--text-main)] shadow-2xl overflow-hidden my-auto rounded-3xl"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Top Bar */}
-        <div className="px-6 py-4 border-b border-[var(--border-hairline)] flex items-center justify-between font-mono text-xs">
-          <span className="text-[#e11d48] font-bold uppercase tracking-widest">
-            VIXA CORP // INITIATE PROJECT BRIEF
+        <div className="px-6 py-4 border-b border-[var(--border-hairline)] flex items-center justify-between text-sm">
+          <span className="text-[#e11d48] font-bold">
+            Start a project
           </span>
           <button
             type="button"
             onClick={onClose}
-            className="px-2.5 py-1 border border-[var(--border-hairline)] hover:border-[#e11d48] text-[var(--text-muted)] hover:text-[var(--text-main)] transition-colors cursor-pointer"
+            className="rounded-full px-2.5 py-1 border border-[var(--border-hairline)] hover:border-[#e11d48] text-[var(--text-muted)] hover:text-[var(--text-main)] transition-colors cursor-pointer"
           >
             ✕
           </button>
@@ -489,24 +456,24 @@ export const InquiryModal: React.FC<InquiryModalProps> = ({ isOpen, onClose }) =
         {!submitted ? (
           <form onSubmit={handleSubmit} className="p-6 sm:p-8 space-y-5">
             <div>
-              <h3 className="font-display text-4xl tracking-tight text-[var(--text-main)]">
-                LET&apos;S ARCHITECT YOUR VISION<span className="text-[#e11d48]">.</span>
+              <h3 className="font-display font-extrabold text-4xl text-[var(--text-main)]">
+                Tell me about it<span className="text-[#e11d48]">.</span>
               </h3>
               <p className="text-xs sm:text-sm text-[var(--text-muted)] mt-1">
-                Direct automated dispatch to Rifat Ashhab Bin Sharif at Vixa Corp.
+                This goes straight to my inbox.
               </p>
             </div>
 
             {errorMsg && (
-              <div className="p-3 bg-[#e11d48]/15 border border-[#e11d48] font-mono text-xs text-[#ff2a4b]">
+              <div className="p-3 bg-[#e11d48]/15 border border-[#e11d48] text-sm text-[#ff2a4b]">
                 {errorMsg}
               </div>
             )}
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
-                <label className="block font-mono text-[11px] uppercase tracking-wider text-[var(--text-muted)] mb-1.5">
-                  YOUR NAME *
+                <label className="block text-sm text-[var(--text-muted)] mb-1.5">
+                  Your name
                 </label>
                 <input
                   type="text"
@@ -515,13 +482,13 @@ export const InquiryModal: React.FC<InquiryModalProps> = ({ isOpen, onClose }) =
                   value={name}
                   onChange={(e) => setName(e.target.value)}
                   placeholder="Alex Mercer"
-                  className="w-full px-3.5 py-2.5 bg-[var(--bg-main)] border border-[var(--border-hairline)] focus:border-[#e11d48] outline-none text-sm text-[var(--text-main)]"
+                  className="w-full px-3.5 py-2.5 rounded-xl bg-[var(--bg-main)] border border-[var(--border-hairline)] focus:border-[#e11d48] outline-none text-sm text-[var(--text-main)]"
                 />
               </div>
 
               <div>
-                <label className="block font-mono text-[11px] uppercase tracking-wider text-[var(--text-muted)] mb-1.5">
-                  YOUR EMAIL *
+                <label className="block text-sm text-[var(--text-muted)] mb-1.5">
+                  Your email
                 </label>
                 <input
                   type="email"
@@ -530,14 +497,14 @@ export const InquiryModal: React.FC<InquiryModalProps> = ({ isOpen, onClose }) =
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="alex@company.com"
-                  className="w-full px-3.5 py-2.5 bg-[var(--bg-main)] border border-[var(--border-hairline)] focus:border-[#e11d48] outline-none text-sm text-[var(--text-main)]"
+                  className="w-full px-3.5 py-2.5 rounded-xl bg-[var(--bg-main)] border border-[var(--border-hairline)] focus:border-[#e11d48] outline-none text-sm text-[var(--text-main)]"
                 />
               </div>
             </div>
 
             <div>
-              <label className="block font-mono text-[11px] uppercase tracking-wider text-[var(--text-muted)] mb-2">
-                SELECT PRIMARY DISCIPLINE
+              <label className="block text-sm text-[var(--text-muted)] mb-2">
+                What do you need?
               </label>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                 {PROJECT_SCOPES.map((scope) => (
@@ -545,7 +512,7 @@ export const InquiryModal: React.FC<InquiryModalProps> = ({ isOpen, onClose }) =
                     key={scope}
                     type="button"
                     onClick={() => setSelectedScope(scope)}
-                    className={`px-3 py-2 text-left font-mono text-xs border transition-colors cursor-pointer ${
+                    className={`rounded-full px-3 py-2 text-left text-sm border transition-colors cursor-pointer ${
                       selectedScope === scope
                         ? 'border-[#e11d48] bg-[#e11d48]/15 text-[var(--text-main)] font-semibold'
                         : 'border-[var(--border-hairline)] text-[var(--text-muted)] hover:text-[var(--text-main)]'
@@ -558,8 +525,8 @@ export const InquiryModal: React.FC<InquiryModalProps> = ({ isOpen, onClose }) =
             </div>
 
             <div>
-              <label className="block font-mono text-[11px] uppercase tracking-wider text-[var(--text-muted)] mb-1.5">
-                PROJECT GOALS &amp; TIMELINE *
+              <label className="block text-sm text-[var(--text-muted)] mb-1.5">
+                Goals and timing
               </label>
               <textarea
                 name="message"
@@ -568,36 +535,36 @@ export const InquiryModal: React.FC<InquiryModalProps> = ({ isOpen, onClose }) =
                 value={message}
                 onChange={(e) => setMessage(e.target.value)}
                 placeholder="Tell me about the product, target launch window, and core objectives..."
-                className="w-full px-3.5 py-2.5 bg-[var(--bg-main)] border border-[var(--border-hairline)] focus:border-[#e11d48] outline-none text-sm text-[var(--text-main)] resize-none"
+                className="w-full px-3.5 py-2.5 rounded-xl bg-[var(--bg-main)] border border-[var(--border-hairline)] focus:border-[#e11d48] outline-none text-sm text-[var(--text-main)] resize-none"
               />
             </div>
 
             <div className="pt-2 flex flex-wrap items-center justify-between gap-3">
-              <span className="font-mono text-[11px] text-[var(--text-muted)]">
-                INSTANT DISPATCH · NO EMAIL APP REQUIRED
+              <span className="text-sm text-[var(--text-muted)]">
+                No email app needed
               </span>
 
               <button
                 type="submit"
                 disabled={isSending}
-                className="px-7 py-3 bg-[#e11d48] hover:bg-[#be123c] disabled:opacity-60 text-white font-mono text-xs uppercase tracking-widest font-semibold transition-colors cursor-pointer"
+                className="rounded-full px-7 py-3 bg-[#e11d48] hover:bg-[#be123c] disabled:opacity-60 text-white text-sm font-semibold transition-colors cursor-pointer"
               >
-                {isSending ? 'TRANSMITTING DISPATCH...' : 'SEND DISPATCH ↗'}
+                {isSending ? 'Sending…' : 'Send'}
               </button>
             </div>
           </form>
         ) : (
           <div className="p-6 sm:p-8 space-y-6 text-center">
             <div className="w-12 h-12 mx-auto rounded-full border border-[#10b981] bg-[#10b981]/10 flex items-center justify-center text-[#10b981]">
-              <i className="fas fa-check" />
+              ✓
             </div>
 
             <div>
-              <span className="inline-block px-3 py-1 mb-2 bg-[#10b981]/15 border border-[#10b981]/40 text-[#10b981] font-mono text-[10px] uppercase tracking-widest">
-                ✓ DELIVERED TO {TARGET_DISPATCH_EMAIL.toUpperCase()}
+              <span className="inline-block px-3 py-1 mb-2 bg-[#10b981]/15 border border-[#10b981]/40 text-[#10b981] text-sm">
+                Delivered to {TARGET_DISPATCH_EMAIL}
               </span>
-              <h3 className="font-display text-4xl text-[var(--text-main)]">
-                DISPATCH TRANSMITTED<span className="text-[#e11d48]">.</span>
+              <h3 className="font-display font-extrabold text-4xl text-[var(--text-main)]">
+                Sent<span className="text-[#e11d48]">.</span>
               </h3>
               <p className="text-xs sm:text-sm text-[var(--text-muted)] mt-2 max-w-md mx-auto leading-relaxed">
                 Thank you, <strong className="text-[var(--text-main)]">{name}</strong>. Your project
@@ -610,18 +577,18 @@ export const InquiryModal: React.FC<InquiryModalProps> = ({ isOpen, onClose }) =
               </p>
             </div>
 
-            <div className="p-4 bg-[var(--bg-main)] border border-[var(--border-hairline)] text-left font-mono text-xs text-[var(--text-muted)] space-y-1.5">
+            <div className="p-4 bg-[var(--bg-main)] border border-[var(--border-hairline)] text-left text-sm text-[var(--text-muted)] space-y-1.5">
               <p>
-                <span className="text-[#e11d48]">RECIPIENT:</span> {TARGET_DISPATCH_EMAIL}
+                <span className="text-[#e11d48]">To:</span> {TARGET_DISPATCH_EMAIL}
               </p>
               <p>
-                <span className="text-[#e11d48]">CLIENT:</span> {name} ({email})
+                <span className="text-[#e11d48]">From:</span> {name} ({email})
               </p>
               <p>
-                <span className="text-[#e11d48]">DISCIPLINE:</span> {selectedScope}
+                <span className="text-[#e11d48]">About:</span> {selectedScope}
               </p>
               <p>
-                <span className="text-[#e11d48]">BRIEF:</span>{' '}
+                <span className="text-[#e11d48]">Message:</span>{' '}
                 {message || 'Discovery & architecture consultation'}
               </p>
             </div>
@@ -630,9 +597,9 @@ export const InquiryModal: React.FC<InquiryModalProps> = ({ isOpen, onClose }) =
               <button
                 type="button"
                 onClick={handleCopyBrief}
-                className="px-5 py-3 border border-[var(--border-hairline)] hover:border-[#e11d48] text-[var(--text-main)] font-mono text-xs uppercase tracking-widest cursor-pointer transition-colors"
+                className="rounded-full px-5 py-3 border border-[var(--border-hairline)] hover:border-[#e11d48] text-[var(--text-main)] text-sm cursor-pointer transition-colors"
               >
-                {copied ? 'BRIEF COPIED ✓' : 'COPY RECEIPT'}
+                {copied ? 'Copied' : 'Copy a receipt'}
               </button>
 
               <button
@@ -644,7 +611,7 @@ export const InquiryModal: React.FC<InquiryModalProps> = ({ isOpen, onClose }) =
                   setMessage('');
                   onClose();
                 }}
-                className="px-7 py-3 bg-[#e11d48] hover:bg-[#be123c] text-white font-mono text-xs uppercase tracking-widest font-semibold cursor-pointer transition-colors"
+                className="rounded-full px-7 py-3 bg-[#e11d48] hover:bg-[#be123c] text-white text-sm font-semibold cursor-pointer transition-colors"
               >
                 DONE ✓
               </button>

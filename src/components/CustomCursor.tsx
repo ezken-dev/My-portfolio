@@ -14,13 +14,14 @@ export const CustomCursor: React.FC<CustomCursorProps> = ({ motionEnabled }) => 
     const isTouch = window.matchMedia('(hover: none) and (pointer: coarse)').matches;
     if (isTouch) return;
 
-    let mouseX = window.innerWidth / 2;
-    let mouseY = window.innerHeight / 2;
+    let mouseX = -100;
+    let mouseY = -100;
     let currentX = mouseX;
     let currentY = mouseY;
     let rafId: number;
 
     const handleMouseMove = (e: MouseEvent) => {
+      if (mouseX === -100) { currentX = e.clientX; currentY = e.clientY; }
       mouseX = e.clientX;
       mouseY = e.clientY;
 
@@ -68,8 +69,8 @@ export const CustomCursor: React.FC<CustomCursorProps> = ({ motionEnabled }) => 
         cursorMode === 'explore'
           ? 'w-24 h-24 bg-[#e11d48] text-white border border-[#ff2a4b] shadow-[0_0_30px_rgba(225,29,72,0.5)]'
           : cursorMode === 'link'
-          ? 'w-8 h-8 bg-transparent border-2 border-[#ff2a4b]'
-          : 'w-2.5 h-2.5 bg-[#ff2a4b]'
+          ? 'w-8 h-8 bg-transparent border-2 border-[var(--acc)]'
+          : 'w-2.5 h-2.5 bg-[var(--acc)]'
       }`}
     >
       {cursorMode === 'explore' && (
