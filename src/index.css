@@ -121,8 +121,7 @@ h4 { font-weight: 660; font-size: 18px; line-height: 1.3; }
 /* 1. The name, the face, the dot */
 .hero { position: relative; height: 100svh; min-height: 620px; }
 .hero h1 { position: absolute; z-index: 1; left: 0; right: 0; top: 13svh; display: flex; justify-content: center; align-items: baseline; font-weight: 900; font-size: min(25.600vw, 60svh); line-height: .8; letter-spacing: -.055em; }
-.name { font-stretch: 62%; opacity: 0; transition: font-stretch 1.8s var(--out), opacity .8s; }
-.ready .name { font-stretch: 116%; opacity: 1; }
+.name { font-stretch: 116%; }
 .hero .ball { width: .19em; height: .19em; margin-left: .07em; flex: none; }
 .flat .ball { background: var(--btn); border-radius: 50%; }
 .face { position: absolute; bottom: 0; left: 50%; translate: -50% 0; height: 82svh; aspect-ratio: 1065 / 1070; }
@@ -434,7 +433,7 @@ main, .nav { transition: opacity .55s, visibility 0s; }
 @media (max-width: 800px) {
   .tools .btn { display: none; }
   .hero h1 { top: 15svh; font-size: 29.500vw; }
-  .ready .name { font-stretch: 100%; }
+  .name { font-stretch: 100%; }
   .face { height: auto; width: 118vw; bottom: 21svh; }
   .hero::after { content: ''; position: absolute; z-index: 2; inset: 55% 0 0; background: linear-gradient(transparent, var(--bg) 62%); pointer-events: none; }
   .say { flex-direction: column; align-items: stretch; gap: 12px; }
@@ -498,3 +497,29 @@ main, .nav { transition: opacity .55s, visibility 0s; }
   [data-r]:not(.words), .words .w > span { opacity: 1 !important; transform: none !important; }
 }
 @media print { #sky, #beads, .nav, .bar, .custom-cursor-layer { display: none !important; } }
+
+/* The door: a ring that closes while the page loads, then opens into it */
+.gate { position: fixed; inset: 0; z-index: 80; display: grid; place-items: center; color: #fff; }
+.gate.full { cursor: pointer; }
+.gate .dot { position: relative; width: 36svh; aspect-ratio: 1; border: 0; border-radius: 50%; padding: 0; background: none; color: inherit; display: grid; place-items: center; font-size: 7.4svh; font-weight: 860; font-stretch: 112%; letter-spacing: -.035em; line-height: 1; }
+.gate .dot:focus-visible { outline: none; } .gate:has(.mute:focus-visible) .go { opacity: .45; } /* the ring itself is the focus mark */
+.gate .dot > span { grid-area: 1 / 1; transition: opacity .45s, transform .8s var(--out), filter .45s; }
+.gate .num { font-variant-numeric: tabular-nums; }
+.gate .go { opacity: 0; transform: translateY(45%); filter: blur(8px); }
+.gate.full .num, .gate.burst .num { opacity: 0; transform: translateY(-45%); filter: blur(8px); }
+.gate.full .go { opacity: 1; transform: none; filter: none; }
+.gate .mute { position: absolute; left: 50%; bottom: 7svh; translate: -50% 0; padding: 12px 18px; border: 0; background: none; color: #d9d2d6; font: inherit; font-weight: 560; white-space: nowrap; opacity: 0; transition: opacity .8s, color .3s; }
+.gate.full .mute { opacity: 1; } .gate .mute:hover { color: #fff; text-decoration: underline; text-underline-offset: 6px; }
+.gate.burst { pointer-events: none; } .gate.burst .go { opacity: 0; transform: scale(.6); transition: opacity .4s .1s, transform .6s cubic-bezier(.6, 0, .9, .4); }
+@media (hover: hover) { .gate.full .dot:hover .go { transform: scale(1.09); } }
+.flat .gate { background: #070608; transition: opacity .6s; } .flat .gate.burst { opacity: 0; }
+.flat .gate .dot::before { content: ''; position: absolute; inset: 0; border-radius: 50%; background: conic-gradient(#e11d48 calc(var(--p, 0) * 1turn), #2a1218 0); mask: radial-gradient(closest-side, #0000 95%, #000 96%); }
+
+/* The first page comes through the opening ring */
+.hero h1 { transform-origin: 50% 37svh; }
+body:not(.ready) .hero h1 { transform: scale(.45); opacity: 0; }
+.ready .hero h1 { transition: transform 1.7s cubic-bezier(.13, .9, .2, 1), opacity .6s; }
+body:not(.ready) .page { opacity: 0; } body.rehearse .page { opacity: .004; }
+.rehearse [data-r]:not(.words), .rehearse .words .w > span { opacity: 1; transform: none; transition: none; }
+body:not(.ready) { overflow: hidden; } body:not(.ready) .bar { opacity: 0; }
+.small a { color: inherit; text-underline-offset: 4px; }

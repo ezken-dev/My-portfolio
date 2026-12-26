@@ -28,14 +28,14 @@ export function Brief({ first, world, onClose }: { first: number; world: World |
 
   useLayoutEffect(() => {
     const back = document.activeElement as HTMLElement | null;
-    document.body.classList.add('away'); sound.shot('open');
+    document.body.classList.add('away'); sound.fx('grow', 0.7); sound.wall(1);
     requestAnimationFrame(() => requestAnimationFrame(() => setOn(true)));
     const t = setTimeout(() => { if (matchMedia('(hover: hover)').matches) name.current?.focus({ preventScroll: true }); }, 1100);
     return () => { clearTimeout(t); document.body.classList.remove('away'); world?.focus(null); back?.focus({ preventScroll: true }); };
   }, [world]);
   useEffect(() => { world?.focus({ el: stage.current!, shape: at === 'send' ? 'plane' : at === 'sent' ? 'ball' : w.shape, look: at === 'sent' ? 'noir' : w.look }); }, [w, at, world]);
 
-  const close = () => { setOn(false); sound.shot('close', 0.8); document.body.classList.remove('away'); world?.focus(null); setTimeout(onClose, 520); };
+  const close = () => { setOn(false); sound.fx('shrink', 0.7); sound.wall(-1); document.body.classList.remove('away'); world?.focus(null); setTimeout(onClose, 520); };
   useEffect(() => {
     const f = (e: KeyboardEvent) => {
       if (e.key === 'Escape') close();
@@ -47,14 +47,14 @@ export function Brief({ first, world, onClose }: { first: number; world: World |
     return () => removeEventListener('keydown', f);
   });
 
-  const pick = (i: number) => { if (i === k) return; setK(i); sound.shot('pop', 1, 0.9 + i * 0.07); };
-  const type = (f: keyof typeof v) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => { setV({ ...v, [f]: e.target.value }); world?.nudge(); sound.shot('tap', 0.8, 0.9 + Math.random() * 0.25); };
+  const pick = (i: number) => { if (i === k) return; setK(i); sound.fx(`h${i + 3}`, 0.4); };
+  const type = (f: keyof typeof v) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => { setV({ ...v, [f]: e.target.value }); world?.nudge(); sound.note(Math.random() - 0.5, 0.1); };
   const idea = v.idea.trim() || '(they would rather talk about it)';
 
   const send = async (e: React.FormEvent) => {
     e.preventDefault();
     if (at !== 'write') return;
-    setErr(''); setAt('send'); sound.shot('sparkle');
+    setErr(''); setAt('send'); sound.fx('grow', 0.6, 1.25); sound.chime(2);
     const d = new FormData();
     d.append('access_key', KEY); d.append('subject', `${v.name.trim()} wants to make ${w.word}`); d.append('from_name', 'Portfolio');
     d.append('name', v.name.trim()); d.append('email', v.email.trim()); d.append('wants', w.word); d.append('message', `I want to make ${w.word}. It should ${idea}`);
@@ -63,7 +63,7 @@ export function Brief({ first, world, onClose }: { first: number; world: World |
       new Promise((r) => setTimeout(r, 1700)) // the plane needs time to fold
     ]).then(([a]) => a);
     if (!ok) { setAt('write'); setErr('That did not go through.'); return; }
-    world?.launch(); sound.shot('launch'); setTimeout(() => sound.shot('done', 0.6), 700);
+    world?.launch(); sound.fx('whoosh', 1, 1.15, 0.4); setTimeout(() => sound.fx('done', 0.8), 700);
     setTimeout(() => setAt('sent'), 1150);
   };
   const mail = `mailto:${TO}?subject=${encodeURIComponent(`I want to make ${w.word}`)}&body=${encodeURIComponent(`Hi Rifat, I'm ${v.name}. I want to make ${w.word}. It should ${v.idea}`)}`;

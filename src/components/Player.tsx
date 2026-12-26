@@ -17,7 +17,7 @@ export function Player({ film, from, onClose }: { film: Film; from: HTMLElement 
   const cover = `/media/films/${film.id}.webp`;
 
   useLayoutEffect(() => {
-    const d = box.current!, v = vid.current!; d.showModal(); sound.shot('open'); sound.duck(1);
+    const d = box.current!, v = vid.current!; d.showModal(); sound.fx('grow', 0.7); sound.duck(1);
     let gone = false;
     // Phones only allow sound if play is asked for during the tap itself.
     if (matchMedia('(pointer: coarse)').matches) { v.volume = 0; v.play().then(() => { if (!gone && !v.dataset.go) v.pause(); }, () => {}); }
@@ -48,7 +48,7 @@ export function Player({ film, from, onClose }: { film: Film; from: HTMLElement 
 
   const close = async () => {
     if (busy.current) return;
-    busy.current = true; sound.shot('close', 0.8);
+    busy.current = true; sound.fx('shrink', 0.7);
     const b = from?.isConnected ? from.getBoundingClientRect() : null, s = screen.current!, v = vid.current!;
     fade(v, 0, 480); // the film goes quiet while it shrinks
     if (from && onScreen(b)) {

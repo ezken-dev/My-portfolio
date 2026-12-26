@@ -39,7 +39,7 @@ export function Contact({ onBrief, onTop }: { onBrief: (i: number) => void; onTo
     return () => clearInterval(id);
   }, []);
   return (
-    <div id="contact" data-sound="home">
+    <div id="contact" data-sound="end">
       <section ref={sec} className="ask" data-zone={w.shape} data-look="noir">
         <button type="button" className="toy" onClick={() => onBrief(i)} aria-label="Start a project" data-cursor="explore" data-word="Let’s go">
           <span className="wrap">
@@ -58,7 +58,7 @@ export function Contact({ onBrief, onTop }: { onBrief: (i: number) => void; onTo
           </ul>
         </div>
         <footer>
-          <p className="small"><span>Rifat Ashhab Bin Sharif</span><span>It’s {now} in Subang Jaya</span></p>
+          <p className="small"><span>Rifat Ashhab Bin Sharif</span><span className="credit">Music: <a href="https://incompetech.com" target="_blank" rel="noreferrer">Kevin MacLeod</a> (<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer">CC BY 4.0</a>, shortened) and <a href="https://opengameart.org/content/midnight-cruiser" target="_blank" rel="noreferrer">Zane Little</a>. Sounds: <a href="https://bigsoundbank.com" target="_blank" rel="noreferrer">Joseph Sardin</a></span><span>It’s {now} in Subang Jaya</span></p>
           <button type="button" className="huge" onClick={onTop} onPointerMove={stretch} onPointerLeave={relax} aria-label="Back to the top"><span>{[...'RIFAT'].map((c, k) => <b key={k}>{c}</b>)}</span><span className="ball" data-anchor /></button>
         </footer>
       </section>

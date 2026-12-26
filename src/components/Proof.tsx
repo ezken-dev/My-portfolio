@@ -1,4 +1,4 @@
-import React, { useRef } from 'react';
+import React, { useEffect, useRef } from 'react';
 import { PROOF_FACTS, PROOF_STEPS, PROOF_URL, Film, FILMS } from '../data/studio';
 import { sound } from '../sound';
 import { Out, usePinned, useStep, Words } from '../ui';
@@ -6,9 +6,10 @@ import { Out, usePinned, useStep, Words } from '../ui';
 export function Proof({ onFilm }: { onFilm: (f: Film, from: HTMLElement | null) => void }) {
   const steps = useRef<HTMLElement>(null), lap = useRef<HTMLDivElement>(null);
   const i = useStep(PROOF_STEPS.length, steps);
+  useEffect(() => { if (sound.at === 'proof') sound.chime(i, 0.4); }, [i]);
   usePinned(steps, (p) => lap.current?.style.setProperty('--p', String(p)));
   return (
-    <div id="proof" className="serif" data-sound="home">
+    <div id="proof" className="serif" data-sound="proof">
       <section className="p-open" data-zone="chuchu" data-look="paper">
         <div className="wrap split">
           <div>
@@ -18,7 +19,7 @@ export function Proof({ onFilm }: { onFilm: (f: Film, from: HTMLElement | null) 
             <div className="row" data-r>
               <Out href={PROOF_URL} solid>Get the beta</Out>
               <button type="button" className="btn" onClick={() => onFilm(FILMS[0], null)}>Watch the film</button>
-              <button type="button" className="btn" onClick={() => { sound.toggle(true); sound.shot('chuchu'); }}>Hear ChuChu say hi</button>
+              <button type="button" className="btn" onClick={() => { sound.toggle(true); sound.chuchu(); }}>Hear ChuChu say hi</button>
             </div>
           </div>
           <div className="stage" data-anchor aria-hidden="true" />

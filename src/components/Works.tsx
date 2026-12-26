@@ -1,5 +1,6 @@
 import React, { useLayoutEffect, useRef, useState } from 'react';
 import { ProjectItem, PROJECTS_DATA } from '../data/portfolioData';
+import { sound } from '../sound';
 import { Words } from '../ui';
 
 const KINDS: [string, (p: ProjectItem) => boolean][] = [
@@ -26,7 +27,7 @@ export function Works({ onOpen }: { onOpen: (p: ProjectItem, from: HTMLElement |
     });
   }, [k, all]);
   return (
-    <section id="projects" className="works" data-sound="home" data-zone="wave" data-look="noir">
+    <section id="projects" className="works" data-sound="works" data-zone="wave" data-look="noir">
       <div className="floor" data-anchor aria-hidden="true" />
       <div className="wrap">
         <Words text="Selected works." />
@@ -42,7 +43,7 @@ export function Works({ onOpen }: { onOpen: (p: ProjectItem, from: HTMLElement |
           </article>
         ))}
         <div className="kinds" role="group" aria-label="Filter works">
-          {KINDS.map(([t, f], i) => <button key={t} type="button" aria-pressed={i === k} onClick={() => change(() => setK(i))}>{t}<sup>{PROJECTS_DATA.filter(f).length}</sup></button>)}
+          {KINDS.map(([t, f], i) => <button key={t} type="button" aria-pressed={i === k} onClick={() => { change(() => setK(i)); sound.fx(i % 2 ? 'shrink' : 'grow', 0.4); }}>{t}<sup>{PROJECTS_DATA.filter(f).length}</sup></button>)}
         </div>
         <div className="shelf" ref={shelf}>
           {shown.map((p) => (

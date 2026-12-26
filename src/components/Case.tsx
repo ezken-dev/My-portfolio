@@ -12,7 +12,7 @@ export function Case({ project: p, from, onClose }: { project: ProjectItem; from
   const slides = p.gallery?.length ? p.gallery : [{ src: p.img, label: p.title, caption: '' }];
 
   useLayoutEffect(() => {
-    const d = box.current!; d.showModal(); sound.shot('open');
+    const d = box.current!; d.showModal(); sound.fx('grow', 0.7); sound.wall(1);
     let gone = false;
     (async () => {
       const img = pic.current!;
@@ -31,7 +31,7 @@ export function Case({ project: p, from, onClose }: { project: ProjectItem; from
 
   const close = async () => {
     if (busy.current) return;
-    busy.current = true; sound.shot('close', 0.8);
+    busy.current = true; sound.fx('shrink', 0.7); sound.wall(-1);
     const img = pic.current!, a = shown(img), b = from?.isConnected ? from.getBoundingClientRect() : null;
     setOn(false);
     if (from && onScreen(b) && onScreen(a) && i === 0) {
@@ -41,7 +41,7 @@ export function Case({ project: p, from, onClose }: { project: ProjectItem; from
     } else await new Promise((r) => setTimeout(r, 420));
     onClose();
   };
-  const step = (n: number) => { setMoved(true); setI((i + n + slides.length) % slides.length); sound.shot('tap'); };
+  const step = (n: number) => { setMoved(true); setI((i + n + slides.length) % slides.length); sound.note(n * 0.5, 0.35); };
   useEffect(() => {
     const k = (e: KeyboardEvent) => { if (slides.length > 1 && e.key === 'ArrowRight') step(1); if (slides.length > 1 && e.key === 'ArrowLeft') step(-1); };
     addEventListener('keydown', k);

@@ -18,7 +18,7 @@ export function Clip({ src, poster, className, label }: { src: string; poster?: 
     const v = ref.current!;
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     const io = new IntersectionObserver(([e]) => {
-      if (e.isIntersecting) { if (!v.src.endsWith(src)) v.src = src; v.play().catch(() => {}); } else v.pause();
+      if (e.isIntersecting && document.body.classList.contains('ready')) { if (!v.src.endsWith(src)) v.src = src; v.play().catch(() => {}); } else v.pause();
     }, { rootMargin: '15%' });
     io.observe(v);
     return () => io.disconnect();

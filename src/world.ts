@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { createDoor } from './door';
 import { sound } from './sound';
 import { ball, helix, hero, load, N, planet, Shape, wave } from './shapes';
 
@@ -19,6 +20,10 @@ const FOV = 28;
 export interface World {
   start(): void;
   ready: Promise<unknown>;
+  /** 0 to 1: how far the ring of the opening has closed. False until it can be seen. */
+  fill(p: number): boolean;
+  /** Through the ring, into the page. */
+  dive(): void;
   tint(c: string | null): void;
   /** Hold one object in front of the page, whatever the scroll position. */
   focus(f: { el: HTMLElement; shape: string; look: string } | null): void;
@@ -42,14 +47,14 @@ export function createWorld(sky: HTMLCanvasElement, canvas: HTMLCanvasElement, r
   // ---- sky
   const flat = new THREE.Scene(), eye = new THREE.Camera();
   const u = {
-    uT: { value: 0 }, uP: { value: 1 }, uA: { value: 1 }, uM: { value: new THREE.Vector2(0.5, 0.5) },
+    uT: { value: 0 }, uP: { value: 1 }, uA: { value: 1 }, uM: { value: new THREE.Vector2(0.5, 0.5) }, uW: { value: 9 },
     a0: { value: lin(LOOKS.noir[0]) }, a1: { value: lin(LOOKS.noir[1]) }, ak: { value: 0.95 },
     b0: { value: lin(LOOKS.noir[0]) }, b1: { value: lin(LOOKS.noir[1]) }, bk: { value: 0.95 }
   };
   flat.add(new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({
     uniforms: u, depthTest: false, depthWrite: false,
     vertexShader: 'varying vec2 v;void main(){v=uv;gl_Position=vec4(position.xy,1.,1.);}',
-    fragmentShader: `varying vec2 v;uniform float uT,uP,uA,ak,bk;uniform vec2 uM;uniform vec3 a0,a1,b0,b1;
+    fragmentShader: `varying vec2 v;uniform float uT,uP,uA,ak,bk,uW;uniform vec2 uM;uniform vec3 a0,a1,b0,b1;
       float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
       float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+1.),f.x),f.y);}
       float f(vec2 p){return n(p)*.6+n(p*2.1+7.)*.28+n(p*4.3+3.)*.12;}
@@ -59,6 +64,7 @@ export function createWorld(sky: HTMLCanvasElement, canvas: HTMLCanvasElement, r
         vec3 A=mix(a0,a1,g*ak),B=mix(b0,b1,g*bk);
         float e=v.y*.55+f(p*3.)*.6,m=1.-smoothstep(uP*1.5-.28,uP*1.5-.2,e);
         gl_FragColor=vec4(mix(A,B,uP>=1.?1.:m),1.);
+        float o=distance(p,vec2(uA*.5,.5)),y=max(0.,1.-uW/1.5);gl_FragColor.rgb+=vec3(.6,.012,.05)*y*y*(.5*exp(-pow((o-uW)*(8.-uW*3.),2.))+.3*y*exp(-3.*o));
         #include <colorspace_fragment>
         gl_FragColor.rgb+=(h(gl_FragCoord.xy+floor(uT*20.))-.5)*.022;
       }`
@@ -71,7 +77,7 @@ export function createWorld(sky: HTMLCanvasElement, canvas: HTMLCanvasElement, r
   const wait = new Float32Array(count), stiff = new Float32Array(count), size = new Float32Array(count), own = new Float32Array(count), loose = new Float32Array(count);
   const seed = ball();
   for (let i = 0; i < count; i++) { stiff[i] = 14 + Math.random() * 20; size[i] = own[i] = 0.8 + Math.random() * 0.36; loose[i] = 1.6 + Math.random() ** 3 * 8; }
-  pos.set(seed.p.subarray(0, count * 3)); colr.set(seed.c.subarray(0, count * 3)); nor.set(seed.n.subarray(0, count * 3));
+  colr.set(seed.c.subarray(0, count * 3)); nor.set(seed.n.subarray(0, count * 3));
   const geo = new THREE.BufferGeometry();
   const at = (a: Float32Array, k: number) => new THREE.BufferAttribute(a, k).setUsage(THREE.DynamicDrawUsage);
   geo.setAttribute('position', at(pos, 3)); geo.setAttribute('aC', at(colr, 3)); geo.setAttribute('aN', at(nor, 3)); geo.setAttribute('aS', at(size, 1));
@@ -97,7 +103,8 @@ export function createWorld(sky: HTMLCanvasElement, canvas: HTMLCanvasElement, r
         #include <colorspace_fragment>
       }`
   }));
-  beads.frustumCulled = false; scene.add(beads);
+  beads.frustumCulled = false; beads.visible = false; scene.add(beads);
+  let door: ReturnType<typeof createDoor> | null = createDoor(small, reduced);
 
   // ---- portrait: lit a little more on the side the pointer is on
   const tex = new THREE.TextureLoader();
@@ -170,6 +177,7 @@ export function createWorld(sky: HTMLCanvasElement, canvas: HTMLCanvasElement, r
     document.querySelector('meta[name=theme-color]')?.setAttribute('content', L[0]);
   };
 
+  let started = false;
   function step(dt: number, time: number) {
     const { p, c, n } = cur, sw = Math.sin(time * 0.35), cw = Math.cos(time * 0.35);
     const mx = v3.x, my = v3.y, near = 0.055, damp = Math.exp(-dt * 7.6), soak = 1 - Math.exp(-dt * 3.4);
@@ -204,7 +212,6 @@ export function createWorld(sky: HTMLCanvasElement, canvas: HTMLCanvasElement, r
     else size.set(own);
     colr.set(cur.c.subarray(0, count * 3)); nor.set(cur.n.subarray(0, count * 3)); }
 
-  let started = false;
   function frame(now: number) {
     if (dead) return;
     raf = requestAnimationFrame(frame);
@@ -239,6 +246,7 @@ export function createWorld(sky: HTMLCanvasElement, canvas: HTMLCanvasElement, r
     turn.tilt += ((o.tilt || 0) - soft.y * 0.18 * calm - turn.tilt) * k;
     beads.position.set(place.x, place.y, 0); beads.scale.setScalar(Math.max(place.s * (1 + hop + beat * 0.07), 1e-4));
     beat += (sound.level() - beat) * k * 2.4; hopV += (-hop * 260 - hopV * 15) * dt; hop += hopV * dt;
+    u.uW.value += dt * 1.25;
     if (fled >= 0) {
       fled += dt / 1.15;
       const q = Math.max(0, fled - 0.18) / 0.82, f = q * q * q - Math.sin(Math.min(1, fled / 0.3) * Math.PI) * 0.03; // leans back, then goes
@@ -250,18 +258,23 @@ export function createWorld(sky: HTMLCanvasElement, canvas: HTMLCanvasElement, r
     b.uL.value.lerp(tl, k * 0.5); b.uRt.value.lerp(tr, k * 0.5); b.uBg.value.lerp(tb, k * 0.5); b.uK.value += (tk - b.uK.value) * k * 0.5;
 
     if (live) { v3.set(soft.x, soft.y, 0.5).unproject(cam).sub(cam.position); v3.multiplyScalar(-cam.position.z / v3.z).add(cam.position); beads.worldToLocal(v3); } else v3.set(9, 9, 0);
-    if (reduced) still(); else step(dt, time);
+    if (reduced) still(); else if (started) step(dt, time);
     for (const a of ['position', 'aC', 'aN', 'aS']) geo.attributes[a].needsUpdate = true;
 
     if (faceBox && face.visible) {
       const f = faceBox.getBoundingClientRect(), on = started && !held && f.bottom > 0;
       pu.uO.value += ((on ? clamp(f.bottom / H * 2.2 - 0.35) : 0) - pu.uO.value) * k * 0.7; pu.uX.value = soft.x;
-      face.position.set(((f.x + f.width / 2) / W * 2 - 1) * cam.aspect + soft.x * 0.012, 1 - (f.y + f.height / 2) / H * 2 - (1 - pu.uO.value) * 0.05, 0);
+      face.position.set(((f.x + f.width / 2) / W * 2 - 1) * cam.aspect + soft.x * 0.012, 1 - (f.y + f.height / 2) / H * 2 - (1 - pu.uO.value) * 0.16, 0);
       face.scale.set(f.width / H, f.height / H, 1); face.rotation.y = soft.x * 0.05;
     }
     if (u.uP.value < 1) u.uP.value = reduced ? 1 : Math.min(1, u.uP.value + dt / 1.15);
     u.uT.value = time; u.uM.value.set(soft.x / 2 + 0.5, soft.y / 2 + 0.5);
     back.render(flat, eye); gl.render(scene, cam);
+    if (door) {
+      const before = door.opened; door.tick(dt, time, b.uPx.value); if (!before && door.opened) u.uW.value = 0;
+      gl.autoClear = false; gl.render(door.scene, cam); gl.autoClear = true;
+      if (door.done || (reduced && started)) { door.destroy(); door = null; }
+    }
   }
 
   const move = (e: PointerEvent) => { mouse.set((e.clientX / innerWidth) * 2 - 1, 1 - (e.clientY / innerHeight) * 2); live = e.pointerType !== 'touch' && !reduced; };
@@ -271,13 +284,18 @@ export function createWorld(sky: HTMLCanvasElement, canvas: HTMLCanvasElement, r
 
   return {
     ready: portrait,
-    start() { collect(); started = true; document.body.dataset.look = look; void more(); },
+    fill(p) { return !door || door.fill(p); },
+    dive() { door?.dive(); },
+    start() {
+      collect(); started = true; pull = 1; beads.visible = true;
+      for (let i = 0; i < count; i++) { const j = i * 3, a = Math.random() * 6.283, r = 1.4 + Math.random() * 4; pos[j] = Math.cos(a) * r * 1.4; pos[j + 1] = Math.sin(a) * r; pos[j + 2] = -Math.random() * 9; } // the beads come in from the edges as the ring leaves
+      document.body.dataset.look = look; void more(); },
     tint(c) { want = c; if (look === 'neon') { u.b1.value.set(c || LOOKS.neon[1]); tr.set(c || LOOKS.neon[4]); } },
     focus(f) { held = f; },
     nudge() { if (!reduced) hopV += 0.55; },
     launch() { if (!reduced) fled = 0; },
     destroy() {
-      dead = true; cancelAnimationFrame(raf); removeEventListener('pointermove', move); removeEventListener('resize', resize);
+      dead = true; door?.destroy(); cancelAnimationFrame(raf); removeEventListener('pointermove', move); removeEventListener('resize', resize);
       geo.dispose(); gl.dispose(); back.dispose();
     }
   };

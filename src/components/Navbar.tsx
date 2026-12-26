@@ -40,7 +40,7 @@ export function Navbar({ light, onLight, onGo, onBrief }: { light: boolean; onLi
         <button type="button" className="ico snd" aria-pressed={on} aria-label={on ? `Turn sound off. Playing: ${label}` : 'Turn sound on'} onClick={() => sound.toggle()}>
           <Bars />{on && <span key={label} className="now" aria-hidden="true">{label}</span>}
         </button>
-        <button type="button" className="ico" aria-pressed={light} aria-label={light ? 'Use the dark look' : 'Use the light look'} onClick={onLight}>
+        <button type="button" className="ico" aria-pressed={light} aria-label={light ? 'Use the dark look' : 'Use the light look'} onClick={() => { onLight(); sound.fx('bowl', 0.3, light ? 0.8 : 1.2); }}>
           <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7.500" /><path d="M12 4.500a7.500 7.500 0 010 15z" className="fill" /></svg>
         </button>
         <button type="button" className="btn solid lets" aria-label="Start a project" onClick={start}><span>Let’s make</span><span className="roll" key={i}>{WISHES[i].word}</span></button>

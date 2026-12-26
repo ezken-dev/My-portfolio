@@ -10,7 +10,7 @@ function Count({ to, a = '', b = '' }: { to: number; a?: string; b?: string }) {
     const el = ref.current!;
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     const io = new IntersectionObserver(([e]) => {
-      if (!e.isIntersecting) return;
+      if (!e.isIntersecting || !document.body.classList.contains('ready')) return;
       io.disconnect();
       const t0 = performance.now(), run = (t: number) => { const k = Math.min(1, (t - t0) / 1500); el.textContent = String(Math.round(to * (1 - (1 - k) ** 4))); if (k < 1) requestAnimationFrame(run); };
       requestAnimationFrame(run);
@@ -23,7 +23,7 @@ function Count({ to, a = '', b = '' }: { to: number; a?: string; b?: string }) {
 
 export function About() {
   return (
-    <section id="about" className="about" data-zone="planet" data-look="noir">
+    <section id="about" data-sound="about" className="about" data-zone="planet" data-look="noir">
       <div className="wrap">
         <div className="split">
           <div>

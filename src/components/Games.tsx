@@ -36,7 +36,7 @@ function DeadFrequency() {
   // The first time it is seen, the dial finds 99.1 by itself.
   useEffect(() => {
     const io = new IntersectionObserver(([e]) => {
-      if (!e.isIntersecting) return;
+      if (!e.isIntersecting || !document.body.classList.contains('ready')) return;
       io.disconnect();
       const t0 = performance.now();
       const run = (t: number) => {
@@ -50,8 +50,9 @@ function DeadFrequency() {
     io.observe(box.current!);
     return () => io.disconnect();
   }, []);
-  const tune = (v: number) => { touched.current = true; setF(v); };
-  useEffect(() => { sound.define('df', found ? `Dead Frequency on ${near.f}` : 'Dead Frequency, between stations', { hum: 0.8, [`df-${near.clip}`]: Math.max(0.001, clear) }, 1 - clear); }, [f, near, clear, found]);
+  const tune = (v: number) => { touched.current = true; setF(v); sound.fx('tap', 0.18, 1.2 + (v - 87.5) / 40, 0, 0.07); };
+  useEffect(() => { if (found && touched.current) sound.chime(STATIONS.indexOf(near), 0.3); }, [found, near]);
+  useEffect(() => { sound.define('df', found ? `Dead Frequency on ${near.f}` : 'Dead Frequency, between stations', { freq: 0.75, hum: 0.6, [`df-${near.clip}`]: Math.max(0.001, clear) }, 1 - clear); }, [f, near, clear, found]);
   return (
     <section className="df" data-sound="df" data-zone="radio" data-look="signal">
       <div className="wrap">
@@ -104,7 +105,7 @@ function NoRush({ onTint }: { onTint: (c: string | null) => void }) {
   const src = `/media/nr/${seat ? 'cockpit' : 'chase'}${m}`;
   const [under, setUnder] = useState(src); // the view you leave stays until the new one has faded in
   useEffect(() => { const t = setTimeout(() => setUnder(src), 900); return () => clearTimeout(t); }, [src]);
-  useEffect(() => { engine.seat(seat); sound.define('nr', car === 'off' ? 'No Rush, engine off' : `${MOODS[m].name}, ${seat ? 'in the driver’s seat' : 'behind the car'}`, m === 3 ? { rain: seat ? 0.5 : 0.9 } : {}); }, [m, seat, car]);
+  useEffect(() => { engine.seat(seat); sound.define('nr', car === 'off' ? 'Midnight Cruiser, Zane Little' : `${MOODS[m].name}, ${seat ? 'in the driver’s seat' : 'behind the car'}`, { drive: car === 'off' ? 1 : 0.6, ...(m === 3 && { rain: seat ? 0.5 : 0.9 }) }); }, [m, seat, car]);
   useEffect(() => { onTint(MOODS[m].tint); return () => onTint(null); }, [m, onTint]);
   return (
     <section className="nr" data-sound="nr" data-zone="car" data-look="neon" style={{ '--tint': MOODS[m].tint } as React.CSSProperties}>

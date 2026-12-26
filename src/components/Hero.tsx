@@ -3,7 +3,7 @@ import { CV_DOWNLOAD_FILENAME, CV_PDF_URL } from '../data/portfolioData';
 
 export function Hero({ onGo }: { onGo: (id: string) => void }) {
   return (
-    <section id="top" data-sound="home" className="hero" data-zone="hero" data-look="noir">
+    <section id="top" data-sound="top" className="hero" data-zone="hero" data-look="noir">
       <h1 aria-label="Rifat. Founder and developer of PROOF"><span className="name" aria-hidden="true">RIFAT</span><span className="ball" data-ball aria-hidden="true" /></h1>
       <div className="face" data-face data-anchor><img src="/media/me.webp" alt="Rifat Ashhab in a dark suit" width={1065} height={1070} /></div>
       <div className="say">
