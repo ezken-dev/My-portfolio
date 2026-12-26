@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { sound } from './sound';
 import { ball, helix, hero, load, N, planet, Shape, wave } from './shapes';
 
 // base, drift, drift amount, light from the left, light from the right, white light
@@ -19,7 +20,11 @@ export interface World {
   start(): void;
   ready: Promise<unknown>;
   tint(c: string | null): void;
-  burst(): void;
+  /** Hold one object in front of the page, whatever the scroll position. */
+  focus(f: { el: HTMLElement; shape: string; look: string } | null): void;
+  nudge(): void;
+  /** The held object flies off; the next one grows in its place. */
+  launch(): void;
   destroy(): void;
 }
 
@@ -114,21 +119,27 @@ export function createWorld(sky: HTMLCanvasElement, canvas: HTMLCanvasElement, r
     ['chuchu', { r: 0.0166, sway: 0.32, yaw: -0.12, tilt: 0.05 }],
     ['radio', { r: 0.0094, lift: 3.2, sway: 0.4, yaw: 0.35, tilt: 0.08 }],
     ['car', { r: 0.0108, spin: 0.35, tilt: 0.2 }],
-    ['camera', { r: 0.012, sway: 0.55, yaw: -0.5, tilt: 0.12 }]
+    ['camera', { r: 0.012, sway: 0.55, yaw: -0.5, tilt: 0.12 }],
+    ['phone', { r: 0.0115, sway: 0.5, yaw: -0.35, tilt: 0.08 }],
+    ['pad', { r: 0.0125, sway: 0.4, yaw: 0.2, tilt: 0.5 }],
+    ['site', { r: 0.0125, sway: 0.45, yaw: 0.35, tilt: 0.08 }],
+    ['ask', { r: 0.0115, sway: 0.6 }],
+    ['plane', { r: 0.011, sway: 0.18, yaw: 0.5, tilt: 0.28 }]
   ] as [string, Partial<Shape>][]).map(async ([n, o]) => { shapes[n] = await load(n, o); }));
 
   let cur = seed, name = 'ball', look = 'noir', want: string | null = null, live = false, dead = false, raf = 0;
   let W = 1, H = 1, last = performance.now(), spin = 0, pull = 1;
   const mouse = new THREE.Vector2(9, 9), soft = new THREE.Vector2(), rest = new THREE.Vector2(), v3 = new THREE.Vector3();
   const place = { x: 0, y: 0, s: 0.0001 }, turn = { yaw: 0, tilt: 0 };
-  let zones: { el: HTMLElement; anchors: HTMLElement[]; shape: string; look: string }[] = [];
+  let zones: { el: HTMLElement; anchors: HTMLElement[] }[] = [], held: { el: HTMLElement; shape: string; look: string } | null = null;
+  let beat = 0, hop = 0, hopV = 0, fled = -1;
   let nameBall: HTMLElement | null = null, faceBox: HTMLElement | null = null;
   const tl = lin(LOOKS.noir[3]), tr = lin(LOOKS.noir[4]), tb = lin(LOOKS.noir[0]);
   let tk = 0.75;
 
   const collect = () => {
     zones = [...document.querySelectorAll<HTMLElement>('[data-zone]')].map((el) => ({
-      el, anchors: [...el.querySelectorAll<HTMLElement>('[data-anchor]')], shape: el.dataset.zone!, look: el.dataset.look || 'noir'
+      el, anchors: [...el.querySelectorAll<HTMLElement>('[data-anchor]')]
     }));
     nameBall = document.querySelector('[data-ball]'); faceBox = document.querySelector('[data-face]');
   };
@@ -206,10 +217,10 @@ export function createWorld(sky: HTMLCanvasElement, canvas: HTMLCanvasElement, r
     if (started) {
       let z = zones[0];
       for (const q of zones) if (q.el.getBoundingClientRect().top < H * 0.55) z = q;
-      if (z) {
-        const light = document.body.classList.contains('light');
-        setLook(z.look === 'noir' && light ? 'news' : z.look);
-        become(z.shape);
+      const lit = (l = 'noir') => setLook(l === 'noir' && document.body.classList.contains('light') ? 'news' : l);
+      if (held) { lit(held.look); if (fled < 0) become(held.shape); box = held.el.getBoundingClientRect(); }
+      else if (z) {
+        lit(z.el.dataset.look); become(z.el.dataset.zone!);
         for (const a of z.anchors) { const r = a.getBoundingClientRect(); if (!box || Math.abs(r.y + r.height / 2 - H / 2) < Math.abs(box.y + box.height / 2 - H / 2)) box = r; }
         const e = z.el.getBoundingClientRect(); seen = clamp((H - e.top) / (e.height + H));
       }
@@ -226,9 +237,16 @@ export function createWorld(sky: HTMLCanvasElement, canvas: HTMLCanvasElement, r
     const calm = name === 'hero' || o.wave ? 0 : 1;
     turn.yaw += ((o.yaw || 0) + (Math.sin(time * 0.55) * (o.sway || 0) + soft.x * 0.35) * calm + (o.scroll || 0) * seen - turn.yaw) * k;
     turn.tilt += ((o.tilt || 0) - soft.y * 0.18 * calm - turn.tilt) * k;
-    beads.position.set(place.x, place.y, 0); beads.scale.setScalar(Math.max(place.s, 1e-4)); beads.rotation.set(turn.tilt, spin + turn.yaw, 0); beads.updateMatrixWorld();
+    beads.position.set(place.x, place.y, 0); beads.scale.setScalar(Math.max(place.s * (1 + hop + beat * 0.07), 1e-4));
+    beat += (sound.level() - beat) * k * 2.4; hopV += (-hop * 260 - hopV * 15) * dt; hop += hopV * dt;
+    if (fled >= 0) {
+      fled += dt / 1.15;
+      const q = Math.max(0, fled - 0.18) / 0.82, f = q * q * q - Math.sin(Math.min(1, fled / 0.3) * Math.PI) * 0.03; // leans back, then goes
+      beads.position.x += f * (cam.aspect + 1.6); beads.position.y += f * 1.5; beads.position.z += f * 1.2;
+      if (fled >= 1) { fled = -1; place.s = 1e-4; if (held && shapes[held.shape]) { name = held.shape; cur = shapes[name]; wait.fill(0); vel.fill(0); still(); } }
+    } beads.rotation.set(turn.tilt, spin + turn.yaw, 0); beads.updateMatrixWorld();
     if (o.orbit) findDot();
-    b.uR.value += (o.r * fat * (o.orbit ? dot.r : 1) - b.uR.value) * k; b.uG.value = place.s; b.uFog.value += ((o.wave || name === 'helix' ? 1 : 0) - b.uFog.value) * k;
+    b.uR.value += (o.r * fat * (o.orbit ? dot.r : 1) - b.uR.value) * k; b.uG.value = place.s * (1 + beat * 0.55); b.uFog.value += ((o.wave || name === 'helix' ? 1 : 0) - b.uFog.value) * k;
     b.uL.value.lerp(tl, k * 0.5); b.uRt.value.lerp(tr, k * 0.5); b.uBg.value.lerp(tb, k * 0.5); b.uK.value += (tk - b.uK.value) * k * 0.5;
 
     if (live) { v3.set(soft.x, soft.y, 0.5).unproject(cam).sub(cam.position); v3.multiplyScalar(-cam.position.z / v3.z).add(cam.position); beads.worldToLocal(v3); } else v3.set(9, 9, 0);
@@ -236,7 +254,7 @@ export function createWorld(sky: HTMLCanvasElement, canvas: HTMLCanvasElement, r
     for (const a of ['position', 'aC', 'aN', 'aS']) geo.attributes[a].needsUpdate = true;
 
     if (faceBox && face.visible) {
-      const f = faceBox.getBoundingClientRect(), on = started && f.bottom > 0;
+      const f = faceBox.getBoundingClientRect(), on = started && !held && f.bottom > 0;
       pu.uO.value += ((on ? clamp(f.bottom / H * 2.2 - 0.35) : 0) - pu.uO.value) * k * 0.7; pu.uX.value = soft.x;
       face.position.set(((f.x + f.width / 2) / W * 2 - 1) * cam.aspect + soft.x * 0.012, 1 - (f.y + f.height / 2) / H * 2 - (1 - pu.uO.value) * 0.05, 0);
       face.scale.set(f.width / H, f.height / H, 1); face.rotation.y = soft.x * 0.05;
@@ -255,7 +273,9 @@ export function createWorld(sky: HTMLCanvasElement, canvas: HTMLCanvasElement, r
     ready: portrait,
     start() { collect(); started = true; document.body.dataset.look = look; void more(); },
     tint(c) { want = c; if (look === 'neon') { u.b1.value.set(c || LOOKS.neon[1]); tr.set(c || LOOKS.neon[4]); } },
-    burst() { if (!reduced) for (let i = 0; i < count * 3; i++) vel[i] += (Math.random() - 0.5) * 9; },
+    focus(f) { held = f; },
+    nudge() { if (!reduced) hopV += 0.55; },
+    launch() { if (!reduced) fled = 0; },
     destroy() {
       dead = true; cancelAnimationFrame(raf); removeEventListener('pointermove', move); removeEventListener('resize', resize);
       geo.dispose(); gl.dispose(); back.dispose();

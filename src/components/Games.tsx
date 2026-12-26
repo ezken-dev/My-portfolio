@@ -1,7 +1,8 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { DF_STILLS, MOODS, STATIONS } from '../data/studio';
 import { Clip, Out, Words } from '../ui';
-import { soundEngine } from '../utils/soundEngine';
+import { sound } from '../sound';
+import { Hear } from './Navbar';
 
 /** Noise over the picture; how much is set by how far the dial is from a station. */
 function Static({ clear }: { clear: number }) {
@@ -48,9 +49,10 @@ function DeadFrequency() {
     io.observe(box.current!);
     return () => io.disconnect();
   }, []);
-  const tune = (v: number) => { touched.current = true; setF(v); soundEngine.playMetricTick((v - 87.5) / 20.5); };
+  const tune = (v: number) => { touched.current = true; setF(v); };
+  useEffect(() => { sound.define('df', found ? `Dead Frequency on ${near.f}` : 'Dead Frequency, between stations', { hum: 0.8, [`df-${near.clip}`]: Math.max(0.001, clear) }, 1 - clear); }, [f, near, clear, found]);
   return (
-    <section className="df" data-zone="radio" data-look="signal">
+    <section className="df" data-sound="df" data-zone="radio" data-look="signal">
       <div className="wrap">
         <div className="top">
           <Words text="Dead Frequency" />
@@ -75,6 +77,7 @@ function DeadFrequency() {
             <i style={{ left: `${((f - 87.5) / 20.5) * 100}%` }} aria-hidden="true" />
           </div>
         </div>
+        <Hear off="Turn the radio on" live="Turn the radio off" />
         <div className="tell">
           <div data-r>
             <p className="lead">Episode I is a survival horror shooter that looks and feels like 2002. I founded Vixa Games, directed it and led development, on an engine of about 18,000 lines of JavaScript and Three.js.</p>
@@ -98,9 +101,12 @@ function NoRush({ onTint }: { onTint: (c: string | null) => void }) {
   const [m, setM] = useState(0);
   const [seat, setSeat] = useState(false);
   const src = `/media/nr/${seat ? 'cockpit' : 'chase'}${m}`;
+  const [under, setUnder] = useState(src); // the view you leave stays until the new one has faded in
+  useEffect(() => { const t = setTimeout(() => setUnder(src), 900); return () => clearTimeout(t); }, [src]);
+  useEffect(() => { sound.define('nr', `${MOODS[m].name}, ${seat ? 'in the driver’s seat' : 'behind the car'}`, { [seat ? 'nr-cockpit' : 'nr-chase']: 1, ...(m === 3 && { rain: seat ? 0.5 : 0.9 }) }); }, [m, seat]);
   useEffect(() => { onTint(MOODS[m].tint); return () => onTint(null); }, [m, onTint]);
   return (
-    <section className="nr" data-zone="car" data-look="neon" style={{ '--tint': MOODS[m].tint } as React.CSSProperties}>
+    <section className="nr" data-sound="nr" data-zone="car" data-look="neon" style={{ '--tint': MOODS[m].tint } as React.CSSProperties}>
       <div className="wrap">
         <div className="stage drive" data-anchor aria-hidden="true" />
         <div className="top">
@@ -108,12 +114,14 @@ function NoRush({ onTint }: { onTint: (c: string | null) => void }) {
           <p className="lead" data-r>A slow drive through a Tokyo that only exists in code. Pick a sky, then get in.</p>
         </div>
         <div className="road">
+          {under !== src && <Clip key={under} src={`${under}.mp4`} poster={`${under}.webp`} label="" />}
           <Clip key={src} src={`${src}.mp4`} poster={`${src}.webp`} label={`No Rush, ${MOODS[m].name}, ${seat ? 'from the driver’s seat' : 'from behind the car'}`} />
           <div className="seat" role="group" aria-label="Camera">
             <button type="button" aria-pressed={!seat} onClick={() => setSeat(false)}>Behind the car</button>
             <button type="button" aria-pressed={seat} onClick={() => setSeat(true)}>In the driver’s seat</button>
           </div>
         </div>
+        <Hear off="Start the engine" live="Switch the engine off" />
         <div className="moods" role="group" aria-label="Sky">
           {MOODS.map((x, i) => (
             <button key={x.name} type="button" aria-pressed={i === m} onClick={() => setM(i)} style={{ '--c': x.tint } as React.CSSProperties}>

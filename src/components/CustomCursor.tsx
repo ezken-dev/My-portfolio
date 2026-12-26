@@ -7,6 +7,7 @@ interface CustomCursorProps {
 export const CustomCursor: React.FC<CustomCursorProps> = ({ motionEnabled }) => {
   const cursorRef = useRef<HTMLDivElement>(null);
   const [cursorMode, setCursorMode] = useState<'default' | 'link' | 'explore'>('default');
+  const [word, setWord] = useState('');
 
   useEffect(() => {
     if (!motionEnabled) return;
@@ -20,15 +21,12 @@ export const CustomCursor: React.FC<CustomCursorProps> = ({ motionEnabled }) => 
     let currentY = mouseY;
     let rafId: number;
 
-    const handleMouseMove = (e: MouseEvent) => {
-      if (mouseX === -100) { currentX = e.clientX; currentY = e.clientY; }
-      mouseX = e.clientX;
-      mouseY = e.clientY;
-
-      const target = e.target as HTMLElement | null;
+    const look = (target: Element | null) => {
       if (!target) return;
 
-      if (target.closest('[data-cursor="explore"]')) {
+      const big = target.closest<HTMLElement>('[data-cursor="explore"]');
+      if (big) {
+        setWord(big.dataset.word || 'Open');
         setCursorMode('explore');
       } else if (
         target.closest('[data-cursor="link"]') ||
@@ -41,7 +39,16 @@ export const CustomCursor: React.FC<CustomCursorProps> = ({ motionEnabled }) => 
       }
     };
 
+    const handleMouseMove = (e: MouseEvent) => {
+      if (mouseX === -100) { currentX = e.clientX; currentY = e.clientY; }
+      mouseX = e.clientX;
+      mouseY = e.clientY;
+      look(e.target as Element | null);
+    };
+
+    let n = 0;
     const updateCursor = () => {
+      if (++n % 10 === 0 && mouseX !== -100) look(document.elementFromPoint(mouseX, mouseY)); // the page can move under a still hand
       currentX += (mouseX - currentX) * 0.22;
       currentY += (mouseY - currentY) * 0.22;
 
@@ -74,8 +81,8 @@ export const CustomCursor: React.FC<CustomCursorProps> = ({ motionEnabled }) => 
       }`}
     >
       {cursorMode === 'explore' && (
-        <span className="font-mono text-[10px] font-bold tracking-widest uppercase whitespace-nowrap">
-          EXPLORE ↗
+        <span className="text-[15px] font-semibold whitespace-nowrap">
+          {word}
         </span>
       )}
     </div>
